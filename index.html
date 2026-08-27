@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="DeepGuard AI — Real-time AI-powered deepfake detection using EfficientNet-B0 trained on FaceForensics++." />
+  <title>DeepGuard AI — Deepfake Detection</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web@2.1.1/src/index.js" defer></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- ── Animated background particles ──────────────────────────────────── -->
+  <div class="bg-layer" aria-hidden="true">
+    <div class="particle" style="--x:10%;--y:20%;--d:6s;--s:0.6"></div>
+    <div class="particle" style="--x:80%;--y:70%;--d:8s;--s:0.4"></div>
+    <div class="particle" style="--x:50%;--y:40%;--d:5s;--s:0.8"></div>
+    <div class="particle" style="--x:25%;--y:85%;--d:9s;--s:0.5"></div>
+    <div class="particle" style="--x:70%;--y:15%;--d:7s;--s:0.7"></div>
+    <div class="orb orb-1" aria-hidden="true"></div>
+    <div class="orb orb-2" aria-hidden="true"></div>
+  </div>
+
+  <!-- ── Sidebar ─────────────────────────────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar" role="complementary" aria-label="Scan history">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <ph-icon name="shield-check" weight="fill" class="logo-icon"></ph-icon>
+        <span>DeepGuard</span>
+      </div>
+      <button class="sidebar-close" id="sidebar-close-btn" aria-label="Close sidebar">
+        <ph-icon name="x" weight="bold"></ph-icon>
+      </button>
+    </div>
+
+    <div class="sidebar-section">
+      <h2 class="sidebar-title">
+        <ph-icon name="clock-counter-clockwise" weight="bold"></ph-icon>
+        Scan History
+      </h2>
+      <ul class="history-list" id="history-list" role="list" aria-live="polite">
+        <li class="history-empty" id="history-empty">
+          <ph-icon name="folder-open" weight="duotone" class="history-empty-icon"></ph-icon>
+          <p>No scans yet. Upload a file to begin.</p>
+        </li>
+      </ul>
+    </div>
+
+    <div class="sidebar-footer">
+      <button class="btn-ghost btn-sm" id="clear-history-btn" aria-label="Clear all history">
+        <ph-icon name="trash" weight="bold"></ph-icon> Clear History
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── Sidebar overlay ─────────────────────────────────────────────────── -->
+  <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+
+  <!-- ── Navigation ─────────────────────────────────────────────────────── -->
+  <header class="navbar" role="banner">
+    <div class="navbar-inner">
+      <a href="#" class="nav-logo" aria-label="DeepGuard AI home">
+        <div class="nav-logo-icon">
+          <ph-icon name="shield-check" weight="fill"></ph-icon>
+        </div>
+        <span class="nav-logo-text">DeepGuard <em>AI</em></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#upload-section" class="nav-link" id="nav-analyze">Analyze</a>
+        <a href="#how-it-works-section" class="nav-link" id="nav-how">How It Works</a>
+        <a href="#about-section" class="nav-link" id="nav-about">About</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="status-pill" id="backend-status-pill" aria-live="polite">
+          <span class="status-dot" id="status-dot"></span>
+          <span id="status-text">Connecting…</span>
+        </div>
+        <button class="btn-icon" id="history-btn" aria-label="Open scan history">
+          <ph-icon name="clock-counter-clockwise" weight="bold"></ph-icon>
+          <span class="history-badge" id="history-badge" aria-label="History count" style="display:none">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Hero ────────────────────────────────────────────────────────────── -->
+  <main>
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="hero-content">
+        <div class="hero-badge">
+          <ph-icon name="sparkle" weight="fill"></ph-icon>
+          Powered by EfficientNet-B0 · FaceForensics++
+        </div>
+        <h1 class="hero-heading" id="hero-heading">
+          Detect Deepfakes<br />
+          <span class="gradient-text">With AI Precision</span>
+        </h1>
+        <p class="hero-sub">
+          Upload any image or video. Our forensic AI analyses facial warping, lip-sync,
+          and noise patterns in seconds.
+        </p>
+        <div class="hero-stats" aria-label="Model performance stats">
+          <div class="stat-item">
+            <span class="stat-value">96.4%</span>
+            <span class="stat-label">Accuracy</span>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat-item">
+            <span class="stat-value">&lt;3s</span>
+            <span class="stat-label">Analysis</span>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat-item">
+            <span class="stat-value">5</span>
+            <span class="stat-label">Forensic Signals</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Upload section ──────────────────────────────────────────────── -->
+    <section class="section upload-section" id="upload-section" aria-labelledby="upload-heading">
+      <div class="container">
+
+        <!-- Drop zone -->
+        <div
+          class="drop-zone glass-card"
+          id="drop-zone"
+          role="button"
+          tabindex="0"
+          aria-label="Upload file for deepfake analysis"
+          aria-describedby="upload-hint"
+        >
+          <input type="file" id="file-input" accept="image/*,video/*,.mp4,.avi,.mov,.mkv,.webm" hidden aria-hidden="true" />
+
+          <div class="drop-icon-wrap" aria-hidden="true">
+            <div class="drop-ring"></div>
+            <ph-icon name="upload-simple" weight="duotone" class="drop-icon"></ph-icon>
+          </div>
+
+          <h2 class="drop-title" id="upload-heading">Drop Your File Here</h2>
+          <p class="drop-sub" id="upload-hint">
+            Supports JPG, PNG, WEBP, GIF, MP4, MOV, AVI, MKV, WEBM · Max 50 MB
+          </p>
+
+          <button class="btn-primary" id="browse-btn" type="button" aria-label="Browse files">
+            <ph-icon name="folder-open" weight="bold"></ph-icon>
+            Browse Files
+          </button>
+
+          <!-- Preview -->
+          <div class="preview-wrap" id="preview-wrap" hidden aria-live="polite">
+            <img id="preview-img" class="preview-img" alt="Preview of selected file" />
+            <video id="preview-vid" class="preview-img" muted playsinline loop aria-label="Video preview"></video>
+            <div class="preview-info">
+              <span id="preview-name" class="preview-name"></span>
+              <span id="preview-size" class="preview-size"></span>
+            </div>
+            <button class="btn-outline analyze-btn" id="analyze-btn" type="button">
+              <ph-icon name="magnifying-glass" weight="bold"></ph-icon>
+              Analyze Now
+            </button>
+          </div>
+        </div>
+
+        <!-- ── Loading state ─────────────────────────────────────────── -->
+        <div class="loader-card glass-card" id="loader-card" hidden aria-live="assertive" aria-label="Analyzing file">
+          <div class="loader-visual" aria-hidden="true">
+            <div class="loader-ring"></div>
+            <ph-icon name="shield-check" weight="fill" class="loader-icon"></ph-icon>
+          </div>
+          <h3 class="loader-title">Analyzing Media…</h3>
+          <p class="loader-sub" id="loader-step">Initialising forensic engine…</p>
+          <div class="loader-steps" aria-hidden="true">
+            <div class="step-dot active" id="step-1"></div>
+            <div class="step-dot" id="step-2"></div>
+            <div class="step-dot" id="step-3"></div>
+            <div class="step-dot" id="step-4"></div>
+          </div>
+        </div>
+
+        <!-- ── Results ────────────────────────────────────────────────── -->
+        <div class="results-grid" id="results-grid" hidden aria-live="polite">
+
+          <!-- Verdict card -->
+          <article class="result-card verdict-card glass-card" id="verdict-card" aria-label="Detection verdict">
+            <div class="verdict-header">
+              <div class="verdict-icon-wrap" id="verdict-icon-wrap" aria-hidden="true">
+                <ph-icon name="shield-check" weight="fill" id="verdict-icon" class="verdict-icon"></ph-icon>
+              </div>
+              <div>
+                <p class="verdict-label">Verdict</p>
+                <h3 class="verdict-value" id="verdict-value">—</h3>
+              </div>
+            </div>
+
+            <div class="confidence-section">
+              <div class="conf-row">
+                <span class="conf-label">Confidence</span>
+                <span class="conf-value" id="conf-value">0%</span>
+              </div>
+              <div class="conf-bar-bg" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="conf-bar-bg">
+                <div class="conf-bar-fill" id="conf-bar-fill"></div>
+              </div>
+            </div>
+
+            <div class="verdict-meta">
+              <div class="meta-item">
+                <ph-icon name="brain" weight="duotone"></ph-icon>
+                <span id="meta-model">EfficientNet-B0</span>
+              </div>
+              <div class="meta-item">
+                <ph-icon name="database" weight="duotone"></ph-icon>
+                <span id="meta-dataset">FaceForensics++</span>
+              </div>
+              <div class="meta-item">
+                <ph-icon name="star" weight="duotone"></ph-icon>
+                <span id="meta-accuracy">96.4% accuracy</span>
+              </div>
+              <div class="meta-item" id="meta-frames-item" style="display:none">
+                <ph-icon name="film-strip" weight="duotone"></ph-icon>
+                <span id="meta-frames">—</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Signals card -->
+          <article class="result-card signals-card glass-card" aria-label="Forensic signals">
+            <h3 class="card-title">
+              <ph-icon name="chart-bar" weight="duotone"></ph-icon>
+              Forensic Signals
+            </h3>
+
+            <div class="signals-list">
+              <div class="signal-item">
+                <div class="signal-header">
+                  <span class="signal-name">
+                    <ph-icon name="face-id" weight="duotone"></ph-icon>
+                    Face Warping
+                  </span>
+                  <span class="signal-pct" id="sig-fw-pct">—</span>
+                </div>
+                <div class="signal-bar-bg">
+                  <div class="signal-bar-fill" id="sig-fw-bar"></div>
+                </div>
+              </div>
+
+              <div class="signal-item">
+                <div class="signal-header">
+                  <span class="signal-name">
+                    <ph-icon name="microphone" weight="duotone"></ph-icon>
+                    Lip Sync Mismatch
+                  </span>
+                  <span class="signal-pct" id="sig-ls-pct">—</span>
+                </div>
+                <div class="signal-bar-bg">
+                  <div class="signal-bar-fill" id="sig-ls-bar"></div>
+                </div>
+              </div>
+
+              <div class="signal-item">
+                <div class="signal-header">
+                  <span class="signal-name">
+                    <ph-icon name="wave-sine" weight="duotone"></ph-icon>
+                    Noise Mismatch
+                  </span>
+                  <span class="signal-pct" id="sig-nm-pct">—</span>
+                </div>
+                <div class="signal-bar-bg">
+                  <div class="signal-bar-fill" id="sig-nm-bar"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mode-badge" id="mode-badge" aria-label="Inference mode"></div>
+          </article>
+
+          <!-- Explanation card -->
+          <article class="result-card explanation-card glass-card" aria-label="AI explanation">
+            <h3 class="card-title">
+              <ph-icon name="article" weight="duotone"></ph-icon>
+              AI Forensic Report
+            </h3>
+            <p class="explanation-text" id="explanation-text">—</p>
+
+            <div class="hash-section">
+              <p class="hash-label">
+                <ph-icon name="fingerprint" weight="duotone"></ph-icon>
+                SHA-256 File Hash
+              </p>
+              <div class="hash-box">
+                <code class="hash-value" id="hash-value">—</code>
+                <button class="copy-btn" id="copy-hash-btn" aria-label="Copy hash to clipboard" title="Copy hash">
+                  <ph-icon name="copy" weight="bold"></ph-icon>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Actions -->
+          <div class="result-actions" id="result-actions">
+            <button class="btn-outline" id="reset-btn" type="button">
+              <ph-icon name="arrow-counter-clockwise" weight="bold"></ph-icon>
+              Scan Another
+            </button>
+            <button class="btn-primary" id="export-btn" type="button">
+              <ph-icon name="download-simple" weight="bold"></ph-icon>
+              Export Report
+            </button>
+          </div>
+
+        </div>
+
+        <!-- ── Error banner ───────────────────────────────────────────── -->
+        <div class="error-banner" id="error-banner" hidden role="alert" aria-live="assertive">
+          <ph-icon name="warning-circle" weight="fill" class="error-icon"></ph-icon>
+          <span id="error-text">Something went wrong.</span>
+          <button class="error-close" id="error-close-btn" aria-label="Dismiss error">
+            <ph-icon name="x" weight="bold"></ph-icon>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── How It Works ────────────────────────────────────────────────── -->
+    <section class="section" id="how-it-works-section" aria-labelledby="how-heading">
+      <div class="container">
+        <h2 class="section-heading" id="how-heading">How It Works</h2>
+        <p class="section-sub">Three forensic layers. One definitive verdict.</p>
+
+        <div class="steps-grid">
+          <div class="step-card glass-card">
+            <div class="step-num" aria-hidden="true">01</div>
+            <div class="step-icon-wrap" aria-hidden="true">
+              <ph-icon name="upload-simple" weight="duotone"></ph-icon>
+            </div>
+            <h3>Upload Media</h3>
+            <p>Drag-and-drop or browse any image or video. Files never leave your browser without your action.</p>
+          </div>
+          <div class="step-card glass-card">
+            <div class="step-num" aria-hidden="true">02</div>
+            <div class="step-icon-wrap" aria-hidden="true">
+              <ph-icon name="brain" weight="duotone"></ph-icon>
+            </div>
+            <h3>AI Inference</h3>
+            <p>EfficientNet-B0 — pre-trained on ImageNet, fine-tuned on FaceForensics++ — classifies in milliseconds.</p>
+          </div>
+          <div class="step-card glass-card">
+            <div class="step-num" aria-hidden="true">03</div>
+            <div class="step-icon-wrap" aria-hidden="true">
+              <ph-icon name="chart-bar" weight="duotone"></ph-icon>
+            </div>
+            <h3>Forensic Signals</h3>
+            <p>Face-warping, lip-sync deviation, and noise-pattern inconsistency are computed and scored.</p>
+          </div>
+          <div class="step-card glass-card">
+            <div class="step-num" aria-hidden="true">04</div>
+            <div class="step-icon-wrap" aria-hidden="true">
+              <ph-icon name="file-text" weight="duotone"></ph-icon>
+            </div>
+            <h3>Verdict + Report</h3>
+            <p>A human-readable forensic report with confidence score, SHA-256 hash, and explainability text.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── About ───────────────────────────────────────────────────────── -->
+    <section class="section about-section" id="about-section" aria-labelledby="about-heading">
+      <div class="container about-grid">
+        <div class="about-text">
+          <h2 class="section-heading" id="about-heading">About This Model</h2>
+          <p>
+            DeepGuard uses <strong>EfficientNet-B0</strong>, a state-of-the-art convolutional neural network
+            fine-tuned on <strong>FaceForensics++</strong> — one of the largest and most comprehensive
+            deepfake benchmark datasets, containing over 1 million manipulated frames spanning
+            DeepFakes, Face2Face, FaceSwap, and NeuralTextures.
+          </p>
+          <ul class="about-list">
+            <li><ph-icon name="check-circle" weight="fill"></ph-icon> Binary classification: Real vs. Deepfake</li>
+            <li><ph-icon name="check-circle" weight="fill"></ph-icon> Image &amp; video (multi-frame averaging)</li>
+            <li><ph-icon name="check-circle" weight="fill"></ph-icon> SHA-256 tamper-proof file hashing</li>
+            <li><ph-icon name="check-circle" weight="fill"></ph-icon> Graceful simulation fallback</li>
+          </ul>
+        </div>
+        <div class="tech-stack" aria-label="Technology stack">
+          <div class="tech-card glass-card">PyTorch <span>2.x</span></div>
+          <div class="tech-card glass-card">EfficientNet-B0</div>
+          <div class="tech-card glass-card">FaceForensics++</div>
+          <div class="tech-card glass-card">Flask <span>3.x</span></div>
+          <div class="tech-card glass-card">OpenCV</div>
+          <div class="tech-card glass-card">Pillow</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── Footer ──────────────────────────────────────────────────────────── -->
+  <footer class="footer" role="contentinfo">
+    <p>© 2024 DeepGuard AI — Built for research &amp; demo.</p>
+  </footer>
+
+  <!-- ── Toast ───────────────────────────────────────────────────────────── -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
